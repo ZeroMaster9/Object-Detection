@@ -34,4 +34,4 @@ Python, TensorFlow, OpenCV, scikit-image, Matplotlib, Mask R-CNN (`mrcnn`) with 
 
 ## License
 
-Unlicense. See `LICENSE`.
+MIT. See `LICENSE`.
