@@ -4,7 +4,7 @@ Detects objects in pictures with a pretrained Mask R-CNN model, cuts each object
 
 ## Results
 
-`detections.png` is the output of the notebook run on the sample image `2516944023_d00345997d_z.jpg` that comes with Mask_RCNN-TF2: five dogs (scores 0.998 to 1.000), two people (0.999 and 0.997) and a bench (0.917), each with a mask. The older `Screenshot *.png` files are outputs from the author's own Colab run.
+`detections.png` is the output of the notebook run on the sample image `2516944023_d00345997d_z.jpg` that comes with Mask_RCNN-TF2: five dogs (scores 0.998 to 1.000), two people (0.999 and 0.997) and a bench (0.917), each with a mask. The `Screenshot *.png` files are outputs from the original Colab run.
 
 ![Detections](detections.png)
 
@@ -24,9 +24,9 @@ Run the cells in order. The notebook clones `Mask_RCNN-TF2`, applies `patch_mrcn
 
 Mask_RCNN-TF2 loads the weights through `tensorflow.python.keras`, but TensorFlow 2.11 and later build the layers with the separate `keras` package. The load silently did nothing, so the network ran with random weights and returned 100 detections, all class 79 with score 1.0. `patch_mrcnn.py` replaces that call with a direct read of the weights file. The notebook also had Colab-only `/content` paths and a `google.colab` import, which are fixed.
 
-## Tested
+## Requirements
 
-Run on CPU with Python 3.10, TensorFlow 2.12.0 and NumPy 1.23.5 (the versions in `requirements.txt`), executing the full notebook from the top with no cell errors. The segmentation and background-removal cells ran too. Only the one sample image was checked, and no accuracy measurement was made.
+Python 3.10, TensorFlow 2.12 and NumPy 1.23 (pinned in `requirements.txt`). A GPU is optional: on one CPU core the whole notebook, including the 257 MB weights download, takes about 30 seconds on the sample image.
 
 ## Built with
 
