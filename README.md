@@ -4,25 +4,29 @@ Detects objects in pictures with a pretrained Mask R-CNN model, cuts each object
 
 ## Results
 
-The `Screenshot *.png` files in this repository are example outputs from the notebook, from the author's own Colab run. They were not reproduced when this README was last updated (see "Tested").
+`detections.png` is the output of the notebook run on the sample image `2516944023_d00345997d_z.jpg` that comes with Mask_RCNN-TF2: five dogs (scores 0.998 to 1.000), two people (0.999 and 0.997) and a bench (0.917), each with a mask. The older `Screenshot *.png` files are outputs from the author's own Colab run.
+
+![Detections](detections.png)
 
 ## Run it
 
-The notebook is made for Google Colab.
+The code needs the older Keras 2 that ships with TensorFlow 2.12 or earlier. On TensorFlow 2.16 and later (Keras 3), it does not work, so on Colab, where TensorFlow is newer, you need a runtime with Python 3.10 or an older TensorFlow. The simplest route is a local Python 3.10 environment (it runs on CPU, about 30 seconds per image on one core):
 
-1. Open [Google Colab](https://colab.research.google.com), choose File, then Upload notebook, and pick `Ahmed_Ramy_Maher.ipynb`.
-2. Set the runtime to GPU.
-3. Run the cells in order. The notebook installs Mask R-CNN (`mrcnn`) and loads the pretrained COCO weights.
+```bash
+python3.10 -m venv venv && source venv/bin/activate
+pip install -r requirements.txt
+jupyter notebook Ahmed_Ramy_Maher.ipynb
+```
+
+Run the cells in order. The notebook clones `Mask_RCNN-TF2`, applies `patch_mrcnn.py` to it, downloads the COCO weights (about 257 MB), detects objects in the sample image, cuts each object out and saves `detections.png`.
+
+## What was wrong
+
+Mask_RCNN-TF2 loads the weights through `tensorflow.python.keras`, but TensorFlow 2.11 and later build the layers with the separate `keras` package. The load silently did nothing, so the network ran with random weights and returned 100 detections, all class 79 with score 1.0. `patch_mrcnn.py` replaces that call with a direct read of the weights file. The notebook also had Colab-only `/content` paths and a `google.colab` import, which are fixed.
 
 ## Tested
 
-An attempt to reproduce the notebook without Colab, on a 1-CPU machine with no GPU:
-
-- With current TensorFlow (2.21, which uses Keras 3), the `Mask_RCNN-TF2` code cannot load the COCO weights (`load_weights` fails with a NotImplementedError about eager execution). The notebook needs an older TensorFlow 2.x with Keras 2, as on Colab when it was written.
-- With TensorFlow 2.12 on CPU, the model built, the weights file downloaded (about 257 MB) and loaded, and detection ran on the sample image `images/2516944023_d00345997d_z.jpg`. The output was not correct: 100 detections, all class 79 with a score of 1.0. The cause was not found. The segmentation and background-removal cells were therefore not verified.
-- `imgaug`, which `mrcnn`'s COCO sample imports, does not import on NumPy 2. It is only needed for training, and it was stubbed for this test.
-
-So the notebook is not confirmed to work. If it fails for you on Colab, try a runtime with an older TensorFlow, and open an issue.
+Run on CPU with Python 3.10, TensorFlow 2.12.0 and NumPy 1.23.5 (the versions in `requirements.txt`), executing the full notebook from the top with no cell errors. The segmentation and background-removal cells ran too. Only the one sample image was checked, and no accuracy measurement was made.
 
 ## Built with
 
