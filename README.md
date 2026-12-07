@@ -15,12 +15,12 @@ The code needs the older Keras 2 that ships with TensorFlow 2.12 or earlier. On 
 ```bash
 python3.10 -m venv venv && source venv/bin/activate
 pip install -r requirements.txt
-jupyter notebook Ahmed_Ramy_Maher.ipynb
+jupyter notebook Object_Detection.ipynb
 ```
 
 Run the cells in order. The notebook clones `Mask_RCNN-TF2`, applies `patch_mrcnn.py` to it, downloads the COCO weights (about 257 MB), detects objects in the sample image, cuts each object out and saves `detections.png`.
 
-## What changed
+## Notes on the code
 
 Mask_RCNN-TF2 loads the weights through `tensorflow.python.keras`, but TensorFlow 2.11 and later build the layers with the separate `keras` package. The load silently did nothing, so the network ran with random weights and returned 100 detections, all class 79 with score 1.0. `patch_mrcnn.py` replaces that call with a direct read of the weights file. The notebook also had Colab-only `/content` paths and a `google.colab` import, which are fixed.
 
